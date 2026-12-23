@@ -1,0 +1,20 @@
+<Project>
+  <!-- Barcha loyihalar uchun umumiy sozlamalar -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- EXE / DLL metadata -->
+    <Product>PDF Fusion</Product>
+    <Company>PDF Fusion</Company>
+    <Copyright>© 2026 PDF Fusion</Copyright>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <NeutralLanguage>uz-Latn-UZ</NeutralLanguage>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Yorug' mavzu (Light Mode) ranglari. Kalitlar Colors.Dark.xaml bilan bir xil. -->
+
+    <!-- Windows sarlavha paneli (DWM) uchun ranglar -->
+    <Color x:Key="CaptionColor">#F4F6FB</Color>
+    <Color x:Key="CaptionTextColor">#111827</Color>
+    <Color x:Key="WindowBorderColor">#D5DAE6</Color>
+    <Color x:Key="ShadowColor">#1E2A4A</Color>
+
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F4F6FB" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F8F9FD" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#F0F2FA" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E4E7F0" />
+    <SolidColorBrush x:Key="StrongBorderBrush" Color="#CDD3E1" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#111827" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#4B5563" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8A93A6" />
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#4F46E5" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#EEF0FF" />
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#6366F1" />
+
+    <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FDECEC" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#16A34A" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#E7F7EE" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#C2410C" />
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FFF1E6" />
+
+    <SolidColorBrush x:Key="PdfBrush" Color="#E5484D" />
+    <SolidColorBrush x:Key="PdfSoftBrush" Color="#FDECEC" />
+    <SolidColorBrush x:Key="ImageBrush" Color="#0284C7" />
+    <SolidColorBrush x:Key="ImageSoftBrush" Color="#E2F3FC" />
+
+    <SolidColorBrush x:Key="DropZoneBackgroundBrush" Color="#F8F9FF" />
+    <SolidColorBrush x:Key="DropZoneBorderBrush" Color="#C3C8F2" />
+
+    <SolidColorBrush x:Key="HoverOverlayBrush" Color="#0D111827" />
+    <SolidColorBrush x:Key="AccentHoverOverlayBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#C9CEDB" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#A3AABD" />
+    <SolidColorBrush x:Key="ToggleOffBrush" Color="#C7CDDB" />
+    <SolidColorBrush x:Key="ToggleKnobBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#E6E9F2" />
+    <SolidColorBrush x:Key="TooltipBackgroundBrush" Color="#1F2433" />
+    <SolidColorBrush x:Key="TooltipForegroundBrush" Color="#F3F4F6" />
+
+    <LinearGradientBrush x:Key="LogoBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#6366F1" Offset="0" />
+        <GradientStop Color="#8B5CF6" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

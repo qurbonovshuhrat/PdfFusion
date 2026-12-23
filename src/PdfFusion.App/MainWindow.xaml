@@ -1,0 +1,651 @@
+﻿<Window x:Class="PdfFusion.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:c="clr-namespace:PdfFusion.App.Controls"
+        xmlns:h="clr-namespace:PdfFusion.App.Helpers"
+        xmlns:vm="clr-namespace:PdfFusion.App.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel, IsDesignTimeCreatable=False}"
+        Title="PDF Fusion"
+        Width="1180" Height="780"
+        MinWidth="720" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Icon="/PdfFusion;component/Assets/AppIcon.ico"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        AllowDrop="True">
+
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding AddFilesCommand}" />
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding MergeCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <!-- Holat satri ikonkasi: ohangga qarab rang va shakl -->
+        <Style x:Key="StatusIconStyle" TargetType="c:VectorIcon">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Data" Value="{StaticResource Icon.Info}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusTone}" Value="Info">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusTone}" Value="Success">
+                    <Setter Property="Data" Value="{StaticResource Icon.CheckCircle}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusTone}" Value="Warning">
+                    <Setter Property="Data" Value="{StaticResource Icon.Warning}" />
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusTone}" Value="Error">
+                    <Setter Property="Data" Value="{StaticResource Icon.AlertCircle}" />
+                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Natija paneli ikonkasi va fon doirasi -->
+        <Style x:Key="ResultIconStyle" TargetType="c:VectorIcon">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Data" Value="{StaticResource Icon.CheckCircle}" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ResultTone}" Value="Warning">
+                    <Setter Property="Data" Value="{StaticResource Icon.Warning}" />
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ResultTone}" Value="Error">
+                    <Setter Property="Data" Value="{StaticResource Icon.AlertCircle}" />
+                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ResultCircleStyle" TargetType="Border">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="CornerRadius" Value="21" />
+            <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ResultTone}" Value="Warning">
+                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ResultTone}" Value="Error">
+                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Format belgisi (chip) -->
+        <Style x:Key="FormatChipTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+
+        <!-- Fayllar ro'yxatidagi bitta qator -->
+        <DataTemplate x:Key="FileItemTemplate" DataType="{x:Type vm:FileItemViewModel}">
+            <Border x:Name="Row" Margin="0,0,0,8" Padding="8,10,10,10" CornerRadius="12"
+                    Background="{DynamicResource SurfaceAltBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    ToolTip="{Binding ToolTipText}" ToolTipService.InitialShowDelay="900"
+                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListBox}}">
+                <Border.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Faylni ochish"
+                                  Command="{Binding PlacementTarget.Tag.OpenSourceFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <c:VectorIcon Data="{StaticResource Icon.OpenExternal}" Width="16" Height="16" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Papkasini ochish"
+                                  Command="{Binding PlacementTarget.Tag.ShowSourceInFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <c:VectorIcon Data="{StaticResource Icon.Folder}" Width="16" Height="16" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Yuqoriga ko‘chirish" InputGestureText="Alt+↑"
+                                  Command="{Binding PlacementTarget.Tag.MoveUpCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <c:VectorIcon Data="{StaticResource Icon.ChevronUp}" Width="16" Height="16" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Pastga ko‘chirish" InputGestureText="Alt+↓"
+                                  Command="{Binding PlacementTarget.Tag.MoveDownCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <c:VectorIcon Data="{StaticResource Icon.ChevronDown}" Width="16" Height="16" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="O‘chirish (ro‘yxatdan)" InputGestureText="Delete"
+                                  Command="{Binding PlacementTarget.Tag.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}">
+                            <MenuItem.Icon>
+                                <c:VectorIcon Data="{StaticResource Icon.Trash}" Width="16" Height="16" Foreground="{DynamicResource DangerBrush}" />
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </ContextMenu>
+                </Border.ContextMenu>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Sudrash dastagi -->
+                    <Border Background="Transparent" Cursor="SizeAll" Padding="2,0,6,0" VerticalAlignment="Stretch">
+                        <c:VectorIcon Data="{StaticResource Icon.Grip}" IsFilled="True" Width="18" Height="18"
+                                      VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    </Border>
+
+                    <!-- Tartib raqami -->
+                    <Border Grid.Column="1" MinWidth="28" Height="28" CornerRadius="14" Padding="6,0" Margin="0,0,12,0"
+                            VerticalAlignment="Center" Background="{DynamicResource AccentSoftBrush}">
+                        <TextBlock Text="{Binding Index}" FontSize="12.5" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                    </Border>
+
+                    <!-- Fayl turi ikonkasi -->
+                    <Border x:Name="TypeTile" Grid.Column="2" Width="42" Height="42" CornerRadius="10" Margin="0,0,12,0"
+                            VerticalAlignment="Center" Background="{DynamicResource PdfSoftBrush}">
+                        <c:VectorIcon x:Name="TypeIcon" Data="{StaticResource Icon.File}" Width="21" Height="21"
+                                      Foreground="{DynamicResource PdfBrush}" />
+                    </Border>
+
+                    <!-- Nomi, formati, hajmi, sahifalar -->
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Border x:Name="FormatChip" CornerRadius="5" Padding="6,1" Margin="0,0,8,0" VerticalAlignment="Center"
+                                    Background="{DynamicResource PdfSoftBrush}">
+                                <TextBlock x:Name="FormatLabel" Text="{Binding FormatText}" Style="{StaticResource FormatChipTextStyle}"
+                                           Foreground="{DynamicResource PdfBrush}" />
+                            </Border>
+                            <TextBlock Text="{Binding DetailsText}" Style="{StaticResource MutedTextStyle}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock x:Name="MessageLine" Text="{Binding Message}" Margin="0,5,0,0" FontSize="12.5" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource WarningBrush}"
+                                   Visibility="{Binding Message, Converter={StaticResource NotEmptyToVisible}}" />
+                    </StackPanel>
+
+                    <!-- Amallar -->
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <c:VectorIcon Style="{StaticResource SpinnerIconStyle}" Width="18" Height="18" Margin="0,0,8,0"
+                                      Foreground="{DynamicResource AccentBrush}"
+                                      Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisible}}" />
+                        <StackPanel x:Name="MoveButtons" Orientation="Horizontal" Visibility="Hidden">
+                            <Button Style="{StaticResource IconButtonStyle}" Width="30" Height="30"
+                                    ToolTip="Yuqoriga ko‘chirish (Alt+↑)" AutomationProperties.Name="Yuqoriga ko‘chirish"
+                                    Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}">
+                                <c:VectorIcon Data="{StaticResource Icon.ChevronUp}" Width="16" Height="16" />
+                            </Button>
+                            <Button Style="{StaticResource IconButtonStyle}" Width="30" Height="30" Margin="2,0,0,0"
+                                    ToolTip="Pastga ko‘chirish (Alt+↓)" AutomationProperties.Name="Pastga ko‘chirish"
+                                    Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}">
+                                <c:VectorIcon Data="{StaticResource Icon.ChevronDown}" Width="16" Height="16" />
+                            </Button>
+                        </StackPanel>
+                        <Button Style="{StaticResource DangerIconButtonStyle}" Margin="4,0,0,0"
+                                ToolTip="O‘chirish (faqat ro‘yxatdan, asl fayl o‘chirilmaydi)" AutomationProperties.Name="O‘chirish"
+                                Command="{Binding DataContext.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}">
+                            <c:VectorIcon Data="{StaticResource Icon.Trash}" Width="17" Height="17" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsImage}" Value="True">
+                    <Setter TargetName="TypeTile" Property="Background" Value="{DynamicResource ImageSoftBrush}" />
+                    <Setter TargetName="TypeIcon" Property="Data" Value="{StaticResource Icon.Image}" />
+                    <Setter TargetName="TypeIcon" Property="Foreground" Value="{DynamicResource ImageBrush}" />
+                    <Setter TargetName="FormatChip" Property="Background" Value="{DynamicResource ImageSoftBrush}" />
+                    <Setter TargetName="FormatLabel" Property="Foreground" Value="{DynamicResource ImageBrush}" />
+                </DataTrigger>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                    <Setter TargetName="MoveButtons" Property="Visibility" Value="Visible" />
+                </Trigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="MoveButtons" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasError}" Value="True">
+                    <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                    <Setter TargetName="TypeTile" Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                    <Setter TargetName="TypeIcon" Property="Data" Value="{StaticResource Icon.AlertCircle}" />
+                    <Setter TargetName="TypeIcon" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                    <Setter TargetName="MessageLine" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                    <Setter TargetName="Row" Property="Opacity" Value="0.4" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Sozlamalar paneli izoh matni -->
+        <Style x:Key="HintTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedTextStyle}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="LineHeight" Value="18" />
+        </Style>
+
+        <DataTemplate x:Key="OptionTemplate">
+            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid" Margin="24,20,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ================= Sarlavha ================= -->
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border Width="46" Height="46" CornerRadius="13" Background="{DynamicResource LogoBrush}">
+                <c:VectorIcon Data="{StaticResource Icon.Layers}" Width="25" Height="25" Foreground="White" />
+            </Border>
+
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="PDF Fusion" Style="{StaticResource TitleTextStyle}" />
+                <TextBlock Text="PDF va rasmlarni bitta hujjatga birlashtiring" Style="{StaticResource SecondaryTextStyle}" Margin="0,1,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border x:Name="OfflineBadge" CornerRadius="16" Padding="11,6" Margin="0,0,10,0" VerticalAlignment="Center"
+                        Background="{DynamicResource SuccessSoftBrush}"
+                        ToolTip="Fayllar internetga yuborilmaydi. Barcha amallar faqat shu kompyuterda bajariladi.">
+                    <StackPanel Orientation="Horizontal">
+                        <c:VectorIcon Data="{StaticResource Icon.Shield}" Width="16" Height="16" Foreground="{DynamicResource SuccessBrush}" />
+                        <TextBlock Text="Oflayn · xavfsiz" Margin="6,0,0,0" FontSize="12.5" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource SuccessBrush}" />
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource IconButtonStyle}" Width="42" Height="42"
+                        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                        h:UiAssist.CornerRadius="11"
+                        Command="{Binding ToggleThemeCommand}"
+                        ToolTip="{Binding ThemeToggleToolTip}" AutomationProperties.Name="Mavzuni almashtirish">
+                    <Grid>
+                        <c:VectorIcon Data="{StaticResource Icon.Moon}" Width="19" Height="19"
+                                      Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToCollapsed}}" />
+                        <c:VectorIcon Data="{StaticResource Icon.Sun}" Width="20" Height="20"
+                                      Visibility="{Binding IsDarkTheme, Converter={StaticResource BoolToVisible}}" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ================= Asosiy qism (keng/tor rejim kodda sozlanadi) ================= -->
+        <Grid x:Name="ContentGrid" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="350" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Fayllar kartasi -->
+            <Border x:Name="FilesCard" Style="{StaticResource CardStyle}" Padding="0">
+                <Grid>
+                    <!-- Bo'sh holat: katta drop-zona -->
+                    <Grid Margin="18" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisible}}">
+                        <Rectangle x:Name="DropRect" RadiusX="14" RadiusY="14" StrokeThickness="2" StrokeDashArray="5 4"
+                                   Fill="{DynamicResource DropZoneBackgroundBrush}">
+                            <Rectangle.Style>
+                                <Style TargetType="Rectangle">
+                                    <Setter Property="Stroke" Value="{DynamicResource DropZoneBorderBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsFileDragOver}" Value="True">
+                                            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{DynamicResource AccentSoftBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Rectangle.Style>
+                        </Rectangle>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalAlignment="Stretch">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24" MaxWidth="460">
+                                <Border Width="84" Height="84" CornerRadius="42" HorizontalAlignment="Center"
+                                        Background="{DynamicResource AccentSoftBrush}">
+                                    <c:VectorIcon Data="{StaticResource Icon.Upload}" Width="36" Height="36" Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                                <TextBlock Text="Fayllarni shu yerga tashlang" FontSize="21" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,22,0,0" />
+                                <TextBlock Text="PDF va rasmlar qo‘llab-quvvatlanadi" Style="{StaticResource SecondaryTextStyle}" FontSize="14"
+                                           HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" />
+                                <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0">
+                                    <Border Style="{StaticResource ChipStyle}"><TextBlock Text="PDF" Style="{StaticResource FormatChipTextStyle}" Foreground="{DynamicResource PdfBrush}" /></Border>
+                                    <Border Style="{StaticResource ChipStyle}"><TextBlock Text="JPG" Style="{StaticResource FormatChipTextStyle}" Foreground="{DynamicResource ImageBrush}" /></Border>
+                                    <Border Style="{StaticResource ChipStyle}"><TextBlock Text="JPEG" Style="{StaticResource FormatChipTextStyle}" Foreground="{DynamicResource ImageBrush}" /></Border>
+                                    <Border Style="{StaticResource ChipStyle}"><TextBlock Text="PNG" Style="{StaticResource FormatChipTextStyle}" Foreground="{DynamicResource ImageBrush}" /></Border>
+                                    <Border Style="{StaticResource ChipStyle}"><TextBlock Text="WEBP" Style="{StaticResource FormatChipTextStyle}" Foreground="{DynamicResource ImageBrush}" /></Border>
+                                </WrapPanel>
+                                <Button Style="{StaticResource LargePrimaryButtonStyle}" Command="{Binding AddFilesCommand}"
+                                        HorizontalAlignment="Center" Margin="0,26,0,0" ToolTip="Ctrl+O">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:VectorIcon Data="{StaticResource Icon.Plus}" Width="18" Height="18" />
+                                        <TextBlock Text="Fayl qo‘shish" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="Bir nechta faylni yoki butun papkani tanlash mumkin" Style="{StaticResource MutedTextStyle}"
+                                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0"
+                                            Visibility="{Binding IsAddingFiles, Converter={StaticResource BoolToVisible}}">
+                                    <c:VectorIcon Style="{StaticResource SpinnerIconStyle}" Width="18" Height="18" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="Fayllar qo‘shilmoqda…" Style="{StaticResource SecondaryTextStyle}" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Fayllar ro'yxati holati -->
+                    <Grid Visibility="{Binding HasFiles, Converter={StaticResource BoolToVisible}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Margin="20,18,20,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Fayllar" Style="{StaticResource SectionTitleTextStyle}" />
+                                    <c:VectorIcon Style="{StaticResource SpinnerIconStyle}" Width="16" Height="16" Margin="10,0,0,0"
+                                                  Foreground="{DynamicResource AccentBrush}" ToolTip="Fayllar tekshirilmoqda"
+                                                  Visibility="{Binding IsInspecting, Converter={StaticResource BoolToVisible}}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding FilesSummary}" Style="{StaticResource MutedTextStyle}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource DangerGhostButtonStyle}" Command="{Binding ClearAllCommand}" Margin="0,0,8,0" Padding="12,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:VectorIcon Data="{StaticResource Icon.Trash}" Width="16" Height="16" />
+                                        <TextBlock Text="Barchasini tozalash" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding AddFilesCommand}" ToolTip="Ctrl+O">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:VectorIcon Data="{StaticResource Icon.Plus}" Width="17" Height="17" />
+                                        <TextBlock Text="Fayl qo‘shish" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <ListBox x:Name="FileList" Grid.Row="1" Style="{StaticResource FileListBoxStyle}"
+                                 Padding="20,0,12,4"
+                                 ItemsSource="{Binding Files}"
+                                 SelectedItem="{Binding SelectedFile}"
+                                 ItemTemplate="{StaticResource FileItemTemplate}"
+                                 AutomationProperties.Name="Fayllar ro‘yxati"
+                                 h:ListBoxReorderBehavior.IsEnabled="True"
+                                 h:ListBoxReorderBehavior.ReorderCommand="{Binding ReorderCommand}"
+                                 h:ListBoxReorderBehavior.FileDropCommand="{Binding DropFilesCommand}">
+                            <ListBox.InputBindings>
+                                <KeyBinding Key="Delete" Command="{Binding RemoveSelectedCommand}" />
+                                <KeyBinding Key="Up" Modifiers="Alt" Command="{Binding MoveSelectedUpCommand}" />
+                                <KeyBinding Key="Down" Modifiers="Alt" Command="{Binding MoveSelectedDownCommand}" />
+                            </ListBox.InputBindings>
+                        </ListBox>
+
+                        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}" Padding="20,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <c:VectorIcon Data="{StaticResource Icon.Grip}" IsFilled="True" Width="15" Height="15" VerticalAlignment="Center"
+                                              Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource MutedTextStyle}" Margin="8,0,0,0" TextWrapping="Wrap"
+                                           Text="Tartibni o‘zgartirish uchun qatorni sichqoncha bilan torting (yoki Alt+↑/↓). PDF aynan shu tartibda yaratiladi." />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Sozlamalar kartasi -->
+            <Border x:Name="SettingsCard" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="20,16,14,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <c:VectorIcon Data="{StaticResource Icon.Sliders}" Width="19" Height="19" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="Sozlamalar" Style="{StaticResource SectionTitleTextStyle}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}" Command="{Binding ToggleSettingsCommand}"
+                                Visibility="{Binding IsCompactLayout, Converter={StaticResource BoolToVisible}}"
+                                ToolTip="Sozlamalarni ko‘rsatish/yashirish" AutomationProperties.Name="Sozlamalarni ko‘rsatish yoki yashirish">
+                            <Grid>
+                                <c:VectorIcon Data="{StaticResource Icon.ChevronDown}" Width="18" Height="18"
+                                              Visibility="{Binding IsSettingsExpanded, Converter={StaticResource BoolToCollapsed}}" />
+                                <c:VectorIcon Data="{StaticResource Icon.ChevronUp}" Width="18" Height="18"
+                                              Visibility="{Binding IsSettingsExpanded, Converter={StaticResource BoolToVisible}}" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,4,12,18"
+                                  IsEnabled="{Binding IsIdle}"
+                                  Visibility="{Binding IsSettingsBodyVisible, Converter={StaticResource BoolToVisible}}">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Sahifa formati" Style="{StaticResource LabelTextStyle}" />
+                            <ComboBox ItemsSource="{Binding PageFormatOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedPageFormat}" ItemTemplate="{StaticResource OptionTemplate}"
+                                      AutomationProperties.Name="Sahifa formati" />
+                            <TextBlock Text="Rasmlar shu o‘lchamdagi sahifaga joylanadi. PDF sahifalari asl o‘lchamida qoladi."
+                                       Style="{StaticResource HintTextStyle}" />
+
+                            <TextBlock Text="Sahifa orientatsiyasi" Style="{StaticResource LabelTextStyle}" Margin="0,18,0,6" />
+                            <ComboBox ItemsSource="{Binding OrientationOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedOrientation}" ItemTemplate="{StaticResource OptionTemplate}"
+                                      AutomationProperties.Name="Sahifa orientatsiyasi" />
+                            <TextBlock Text="{Binding OrientationDescription}" Style="{StaticResource HintTextStyle}" />
+
+                            <TextBlock Text="Rasmni joylashtirish" Style="{StaticResource LabelTextStyle}" Margin="0,18,0,6" />
+                            <ComboBox ItemsSource="{Binding FitModeOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedFitMode}" ItemTemplate="{StaticResource OptionTemplate}"
+                                      AutomationProperties.Name="Rasmni joylashtirish" />
+                            <TextBlock Text="{Binding FitModeDescription}" Style="{StaticResource HintTextStyle}" />
+
+                            <TextBlock Text="Sahifa chekkasi" Style="{StaticResource LabelTextStyle}" Margin="0,18,0,6" />
+                            <ComboBox ItemsSource="{Binding MarginOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedMargin}" ItemTemplate="{StaticResource OptionTemplate}"
+                                      AutomationProperties.Name="Sahifa chekkasi" />
+
+                            <TextBlock Text="Rasm sifati (siqish darajasi)" Style="{StaticResource LabelTextStyle}" Margin="0,18,0,6" />
+                            <ComboBox ItemsSource="{Binding QualityOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedQuality}" ItemTemplate="{StaticResource OptionTemplate}"
+                                      AutomationProperties.Name="Rasm sifati" />
+                            <TextBlock Text="{Binding QualityDescription}" Style="{StaticResource HintTextStyle}" />
+
+                            <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,18,0,16" />
+
+                            <CheckBox Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding AddBookmarks}"
+                                      AutomationProperties.Name="Xatcho‘plar qo‘shish">
+                                <StackPanel>
+                                    <TextBlock Text="Xatcho‘plar qo‘shish" FontWeight="SemiBold" />
+                                    <TextBlock Text="Har bir fayl boshiga uning nomi bilan xatcho‘p (mundarija) qo‘yiladi."
+                                               Style="{StaticResource HintTextStyle}" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <TextBlock Text="Saqlash joyi" Style="{StaticResource LabelTextStyle}" Margin="0,18,0,6" />
+                            <Border CornerRadius="8" Padding="10,8" Background="{DynamicResource SurfaceAltBrush}"
+                                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <c:VectorIcon Data="{StaticResource Icon.Folder}" Width="17" Height="17" VerticalAlignment="Top" Margin="0,1,0,0"
+                                                  Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding OutputLocationText}" Margin="8,0,0,0" FontSize="12.5"
+                                               TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               ToolTip="{Binding OutputLocationText}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Fayl nomi va papka “PDFga birlashtirish” bosilganda tanlanadi. Standart nom: Birlashtirilgan_hujjat.pdf"
+                                       Style="{StaticResource HintTextStyle}" />
+
+                            <Border CornerRadius="10" Padding="12,10" Margin="0,18,0,0" Background="{DynamicResource AccentSoftBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <c:VectorIcon Data="{StaticResource Icon.Shield}" Width="18" Height="18" VerticalAlignment="Top"
+                                                  Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Grid.Column="1" Margin="10,0,0,0" FontSize="12.5" TextWrapping="Wrap" LineHeight="18"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Text="Barcha amallar kompyuteringizda bajariladi. Asl fayllar o‘zgartirilmaydi va hech qayerga yuborilmaydi." />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= Pastki panel: holat, jarayon, natija, tugmalar ================= -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,16,0,0" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Grid VerticalAlignment="Center" MinHeight="46">
+                    <!-- Kutish holati -->
+                    <Grid VerticalAlignment="Center" Visibility="{Binding ShowIdleStatus, Converter={StaticResource BoolToVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <c:VectorIcon Style="{StaticResource StatusIconStyle}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Grid>
+
+                    <!-- Jarayon holati -->
+                    <Grid VerticalAlignment="Center" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding ProgressText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding ProgressPercentText}" Margin="12,0,0,0" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       Visibility="{Binding IsProgressIndeterminate, Converter={StaticResource BoolToCollapsed}}" />
+                        </Grid>
+                        <ProgressBar Grid.Row="1" Margin="0,10,0,0" Minimum="0" Maximum="100"
+                                     Value="{Binding ProgressPercent, Mode=OneWay}"
+                                     IsIndeterminate="{Binding IsProgressIndeterminate, Mode=OneWay}"
+                                     AutomationProperties.Name="Jarayon" />
+                    </Grid>
+
+                    <!-- Natija holati -->
+                    <Grid VerticalAlignment="Center" Visibility="{Binding ShowResultPanel, Converter={StaticResource BoolToVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource ResultCircleStyle}" VerticalAlignment="Center">
+                            <c:VectorIcon Style="{StaticResource ResultIconStyle}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ResultTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding ResultDetails}" Style="{StaticResource MutedTextStyle}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding ResultDetails}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenResultCommand}" Margin="0,0,8,0"
+                                    Visibility="{Binding HasResultFile, Converter={StaticResource BoolToVisible}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:VectorIcon Data="{StaticResource Icon.OpenExternal}" Width="16" Height="16" />
+                                    <TextBlock Text="PDFni ochish" Margin="7,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButtonStyle}" Command="{Binding OpenResultFolderCommand}" Margin="0,0,4,0" Padding="12,9"
+                                    Visibility="{Binding HasResultFile, Converter={StaticResource BoolToVisible}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:VectorIcon Data="{StaticResource Icon.Folder}" Width="16" Height="16" />
+                                    <TextBlock Text="Papkasini ochish" Margin="7,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding DismissResultCommand}"
+                                    ToolTip="Yopish" AutomationProperties.Name="Natija xabarini yopish">
+                                <c:VectorIcon Data="{StaticResource Icon.Close}" Width="16" Height="16" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding CancelCommand}" Margin="0,0,10,0" Padding="18,12"
+                            ToolTip="Esc" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <c:VectorIcon Data="{StaticResource Icon.Stop}" Width="15" Height="15" Foreground="{DynamicResource DangerBrush}" />
+                            <TextBlock Text="Bekor qilish" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="MergeButton" Style="{StaticResource LargePrimaryButtonStyle}" Command="{Binding MergeCommand}" ToolTip="Ctrl+Enter">
+                        <StackPanel Orientation="Horizontal">
+                            <c:VectorIcon Data="{StaticResource Icon.Merge}" Width="19" Height="19" />
+                            <TextBlock Text="PDFga birlashtirish" Margin="9,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

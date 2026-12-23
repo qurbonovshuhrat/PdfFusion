@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PdfFusion.Core</RootNamespace>
+    <AssemblyName>PdfFusion.Core</AssemblyName>
+    <Description>PDF Fusion yadrosi: PDF va rasmlarni birlashtirish logikasi (UI'ga bog'liq emas).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      PDFsharp 6.2.4 — MIT litsenziyali OXIRGI versiya.
+      DIQQAT: PDFsharp 6.5.0 va undan keyingi versiyalar AGPL-3.0 (yoki pullik tijoriy) litsenziyada.
+      Versiyani aniq [6.2.4] qilib qulflaymiz, tasodifiy yangilanishning oldini olish uchun.
+    -->
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+    <!-- SkiaSharp (MIT): JPEG/PNG/WEBP dekodlash, EXIF orientatsiya, siqish -->
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <!-- PDFsharp 6.2.4 tortadigan 8.0.1 versiyada ma'lum zaifliklar bor: xavfsiz versiyaga ko'taramiz -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PdfFusion.Tests" />
+  </ItemGroup>
+
+</Project>

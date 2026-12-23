@@ -1,0 +1,15 @@
+﻿<Application x:Class="PdfFusion.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <!-- Asosiy oyna App.xaml.cs da DI konteyner orqali yaratiladi (StartupUri ishlatilmaydi). -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Mavzu ranglari: ThemeService ushbu lug'atni Colors.Dark.xaml bilan almashtiradi -->
+                <ResourceDictionary Source="/PdfFusion;component/Themes/Colors.Light.xaml" />
+                <ResourceDictionary Source="/PdfFusion;component/Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,40 @@
+# Build natijalari
+[Bb]in/
+[Oo]bj/
+publish/
+artifacts/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# Test qamrovi
+coverage*/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Tizim fayllari
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# PDF Fusion vaqtinchalik fayllari (agar loyiha papkasiga saqlansa)
+~PdfFusion_*.tmp
